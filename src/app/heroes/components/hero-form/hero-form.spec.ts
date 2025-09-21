@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HeroForm } from './hero-form';
+import { HeroFormComponent } from './hero-form.component';
 
 describe('HeroForm', () => {
-  let component: HeroForm;
-  let fixture: ComponentFixture<HeroForm>;
+  let component: HeroFormComponent;
+  let fixture: ComponentFixture<HeroFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeroForm]
-    })
-    .compileComponents();
+      imports: [HeroFormComponent],
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(HeroForm);
+    fixture = TestBed.createComponent(HeroFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

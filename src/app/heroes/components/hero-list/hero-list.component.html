@@ -1,0 +1,27 @@
+<div class="hero-list">
+  <div class="hero-list-header">
+    <div class="header-content">
+      <app-hero-search (searchTermChange)="onSearchTermChange($event)"></app-hero-search>
+    </div>
+  </div>
+
+  @if (filteredHeroes().length === 0 && searchTerm()) {
+    <div class="no-results">
+      <mat-icon>search_off</mat-icon>
+      <h3>No se encontraron héroes</h3>
+      <p>No hay héroes que coincidan con "{{ searchTerm() }}"</p>
+    </div>
+  } @else if (filteredHeroes().length === 0) {
+    <div class="no-results">
+      <mat-icon>superhero_mode</mat-icon>
+      <h3>No hay héroes disponibles</h3>
+      <p>Agrega algunos héroes a tu colección</p>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (hero of filteredHeroes(); track hero.id) {
+        <app-hero-card [hero]="hero" />
+      }
+    </div>
+  }
+</div>

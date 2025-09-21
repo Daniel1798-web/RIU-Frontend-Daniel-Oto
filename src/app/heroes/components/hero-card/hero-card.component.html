@@ -1,0 +1,49 @@
+<mat-card class="hero-card">
+  <div class="hero-image-container">
+    <img mat-card-image [src]="hero.image" alt="{{ hero.name }}" class="hero-image" />
+
+    @if (editable()) {
+      <button
+        mat-icon-button
+        class="delete-btn"
+        (click)="deleteHero(hero.id)"
+        aria-label="Borrar héroe"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
+
+    <div class="hero-name-overlay">
+      <h3 class="hero-name">{{ hero.name }}</h3>
+      <span class="hero-universe">{{ hero.universe }}</span>
+    </div>
+  </div>
+
+  <mat-card-content class="hero-details">
+    <div class="hero-info">
+      <div class="info-item">
+        <span class="info-label">Entrada</span>
+        <span class="info-value">{{ hero.checkIn | date: 'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Salida</span>
+        <span class="info-value">{{ hero.checkOut | date: 'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Tipo de habitación</span>
+        <span class="info-value status-{{ hero.roomPreference.toLowerCase() }}">
+          {{ hero.roomPreference }}
+        </span>
+      </div>
+    </div>
+  </mat-card-content>
+
+  @if (editable()) {
+    <mat-card-actions class="hero-actions">
+      <button mat-raised-button color="primary" class="edit-btn">
+        <mat-icon>edit</mat-icon>
+        Editar
+      </button>
+    </mat-card-actions>
+  }
+</mat-card>

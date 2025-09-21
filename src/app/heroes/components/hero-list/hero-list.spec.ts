@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HeroListComponent } from './hero-list';
+import { HeroListComponent } from './hero-list.component';
 
 describe('HeroList', () => {
   let component: HeroListComponent;
@@ -8,9 +8,8 @@ describe('HeroList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeroListComponent]
-    })
-    .compileComponents();
+      imports: [HeroListComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(HeroListComponent);
     component = fixture.componentInstance;
