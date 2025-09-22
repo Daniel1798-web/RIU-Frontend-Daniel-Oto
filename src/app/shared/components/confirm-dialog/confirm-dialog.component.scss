@@ -1,0 +1,53 @@
+::ng-deep .mat-mdc-dialog-container {
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Roboto Condensed', sans-serif;
+}
+
+.marvel-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #e53935;
+  background-color: #161616;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+.marvel-content {
+  margin-top: 30px;
+  font-weight: bold;
+  color: #000000;
+  font-size: 0.9rem;
+}
+
+.marvel-actions {
+  margin-top: 15px;
+
+  button {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  button[color='warn'] {
+    background: #d4001a;
+    color: #fff;
+
+    &:hover {
+      background: #d4001a;
+    }
+  }
+
+  button[color='primary'] {
+    background: #202020;
+    color: #fff;
+
+    &:hover {
+      background-color: #1e374d;
+      color: #fff;
+    }
+  }
+}

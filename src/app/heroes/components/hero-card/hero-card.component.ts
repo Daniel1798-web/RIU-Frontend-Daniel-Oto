@@ -6,11 +6,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { Hero } from '../../models/hero.model';
 import { HeroService } from '../../services/hero.service';
 import { HeroCardStateService } from './hero-card.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-hero-card',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, RouterModule, MatCardModule, MatButtonModule, MatIconModule],
   templateUrl: './hero-card.component.html',
   styleUrls: ['./hero-card.component.scss'],
 })
@@ -22,10 +25,27 @@ export class HeroCardComponent implements OnInit {
   heroCardState = inject(HeroCardStateService);
 
   editable = computed(() => this.heroCardState.editable());
+  dialog = inject(MatDialog);
+
   ngOnInit() {
     console.log(this.editable);
   }
-  deleteHero(id: number) {
-    this.HeroService.deleteHero(id);
+
+  openDeleteDialog(heroId: number) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Confirmar eliminación',
+        message: `¿Estás seguro de que deseas eliminar al huésped ${this.hero.name}?`,
+        cancelText: 'Cancelar',
+        confirmText: 'Eliminar',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: boolean) => {
+      if (result) {
+        this.HeroService.deleteHero(heroId);
+      }
+    });
   }
 }

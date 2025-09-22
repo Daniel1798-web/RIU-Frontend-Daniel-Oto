@@ -6,7 +6,7 @@
       <button
         mat-icon-button
         class="delete-btn"
-        (click)="deleteHero(hero.id)"
+        (click)="openDeleteDialog(hero.id)"
         aria-label="Borrar héroe"
       >
         <mat-icon>delete</mat-icon>
@@ -21,6 +21,11 @@
 
   <mat-card-content class="hero-details">
     <div class="hero-info">
+      <div class="info-item">
+        <span class="info-label">Sucursal</span>
+        <span class="info-value">{{ hero.branch | uppercase }}</span>
+      </div>
+
       <div class="info-item">
         <span class="info-label">Entrada</span>
         <span class="info-value">{{ hero.checkIn | date: 'dd/MM/yyyy' }}</span>
@@ -40,7 +45,12 @@
 
   @if (editable()) {
     <mat-card-actions class="hero-actions">
-      <button mat-raised-button color="primary" class="edit-btn">
+      <button
+        mat-raised-button
+        color="primary"
+        class="edit-btn"
+        [routerLink]="['/heroes', hero.id, 'edit']"
+      >
         <mat-icon>edit</mat-icon>
         Editar
       </button>

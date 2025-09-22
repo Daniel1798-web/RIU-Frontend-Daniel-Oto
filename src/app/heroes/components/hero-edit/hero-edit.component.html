@@ -1,0 +1,133 @@
+@if (currentHero()) {
+  <div class="hero-edit-container">
+    <div class="hero-banner-container">
+      <div class="hero-banner">
+        <img [src]="currentHero()!.image" alt="{{ currentHero()!.name }}" class="hero-image" />
+        <div class="hero-banner-overlay">
+          <h1 class="hero-name">{{ currentHero()!.name }}</h1>
+          <p class="hero-universe">{{ currentHero()!.universe }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-form-card">
+      <form (ngSubmit)="saveHero()" #heroForm="ngForm" class="hero-form">
+        <div class="date-range-section">
+          <div class="date-fields">
+            <mat-form-field appearance="outline" class="date-field">
+              <mat-label>Fecha de Entrada</mat-label>
+              <input
+                (click)="checkInPicker.open()"
+                (dateChange)="onCheckInChange($event)"
+                [(ngModel)]="currentHero()!.checkIn"
+                [matDatepicker]="checkInPicker"
+                [min]="minCheckInDate"
+                [max]="maxCheckInDate"
+                matInput
+                name="checkIn"
+                required
+                readonly
+              />
+              <mat-datepicker-toggle matIconSuffix [for]="checkInPicker"></mat-datepicker-toggle>
+              <mat-datepicker #checkInPicker></mat-datepicker>
+              <mat-icon matPrefix class="prefix-icon">login</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="date-field">
+              <mat-label>Fecha de Salida</mat-label>
+              <input
+                (dateChange)="onCheckOutChange($event)"
+                [matDatepicker]="checkOutPicker"
+                [(ngModel)]="currentHero()!.checkOut"
+                [min]="minCheckOutDate"
+                [max]="maxCheckOutDate"
+                matInput
+                name="checkOut"
+                required
+                readonly
+                (click)="checkOutPicker.open()"
+              />
+              <mat-datepicker-toggle matIconSuffix [for]="checkOutPicker"></mat-datepicker-toggle>
+              <mat-datepicker #checkOutPicker></mat-datepicker>
+              <mat-icon matPrefix class="prefix-icon">logout</mat-icon>
+            </mat-form-field>
+          </div>
+
+          @if (getStayDuration() > 0) {
+            <div class="marvel-card stay-info">
+              <mat-icon class="icon success">event_available</mat-icon>
+              <div>
+                <span>Duración de la estadía</span>
+                <strong>
+                  {{ getStayDuration() }}
+                  {{ getStayDuration() === 1 ? 'noche' : 'noches' }}
+                </strong>
+              </div>
+            </div>
+          }
+
+          @if (hasDateErrors()) {
+            <div class="marvel-card date-error">
+              <mat-icon class="icon danger">warning</mat-icon>
+              <div class="text">
+                <span class="error-text">{{ getDateErrorMessage() }}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="marvel-section">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Sucursal</mat-label>
+            <mat-select [(ngModel)]="currentHero()!.branch" name="branch" required>
+              <mat-select-trigger>{{ currentHero()!.branch }}</mat-select-trigger>
+              @for (branch of branchOptions; track branch.code) {
+                <mat-option [value]="branch.name">
+                  <div class="branch-option">
+                    <mat-icon>{{ branch.icon }}</mat-icon>
+                    <div class="branch-info">
+                      <span class="branch-name">{{ branch.name }}</span>
+                      <small class="branch-location">{{ branch.location }}</small>
+                    </div>
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-icon matSuffix>location_city</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="marvel-section">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Tipo de Habitación</mat-label>
+            <mat-select [(ngModel)]="currentHero()!.roomPreference" name="roomPreference" required>
+              <mat-select-trigger>{{ currentHero()!.roomPreference }}</mat-select-trigger>
+              @for (option of roomOptions; track option) {
+                <mat-option [value]="option">
+                  <div class="room-option">
+                    <mat-icon>{{ getRoomIcon(option) }}</mat-icon>
+                    <span>{{ option }}</span>
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-icon matSuffix>bed</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="actions-btn">
+          <button type="button" (click)="cancelEdit()">Cancelar</button>
+
+          <button color="primary" type="submit" [disabled]="!heroForm.valid || hasDateErrors()">
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+} @else {
+  <div class="loading-container">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Cargando información del héroe...</p>
+  </div>
+}

@@ -24,3 +24,13 @@ body {
   padding: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
+
+.search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+.search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+.search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: #202020 !important;
+}
+
+.search-container .search-field.mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
+  color: black !important;
+}

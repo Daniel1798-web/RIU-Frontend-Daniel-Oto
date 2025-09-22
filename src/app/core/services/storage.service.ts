@@ -1,8 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Hero } from '../../heroes/models/hero.model';
+import { Branch } from '../../shared/models/branch.model';
 
 @Injectable({ providedIn: 'root' })
 export class StorageService {
+  getBranchs(): Branch[] {
+    return [
+      { code: 'CUN', name: 'RIU Cancún', location: 'Cancún, México', icon: 'beach_access' },
+      { code: 'MAD', name: 'RIU Madrid', location: 'Madrid, España', icon: 'location_city' },
+      { code: 'NYC', name: 'RIU Nueva York', location: 'Manhattan, NY', icon: 'location_city' },
+      { code: 'LA', name: 'RIU Los Ángeles', location: 'Hollywood, CA', icon: 'wb_sunny' },
+      { code: 'MIA', name: 'RIU Miami', location: 'South Beach, FL', icon: 'beach_access' },
+      { code: 'SF', name: 'RIU San Francisco', location: 'Bay Area, CA', icon: 'domain' },
+      { code: 'CHI', name: 'RIU Chicago', location: 'Downtown, IL', icon: 'account_balance' },
+    ];
+  }
+
   getDefaultHeroes(): Hero[] {
     return [
       {

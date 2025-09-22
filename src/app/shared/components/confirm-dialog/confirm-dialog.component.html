@@ -1,0 +1,14 @@
+<h2 mat-dialog-title class="marvel-title">{{ data.title || 'Confirmar' }}</h2>
+
+<mat-dialog-content class="marvel-content">
+  <p>{{ data.message || '¿Estás seguro?' }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions class="marvel-actions">
+  <button mat-stroked-button color="primary" (click)="onCancel()">
+    {{ data.cancelText || 'Cancelar' }}
+  </button>
+  <button mat-raised-button color="warn" (click)="onConfirm()">
+    {{ data.confirmText || 'Aceptar' }}
+  </button>
+</mat-dialog-actions>

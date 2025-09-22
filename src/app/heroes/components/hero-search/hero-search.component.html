@@ -18,6 +18,8 @@
   </mat-form-field>
   <div class="actions-btn">
     <button>Añadir huesped</button>
-    <button (click)="toggleEditable()" [class.editable]="editable()">Gestionar huespedes</button>
+    <button (click)="toggleEditable()" [class.editable]="editable()">
+      {{ editable() ? 'Terminar gestión' : 'Gestionar huespedes' }}
+    </button>
   </div>
 </div>
