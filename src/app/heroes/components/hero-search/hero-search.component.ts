@@ -5,11 +5,19 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { HeroCardStateService } from '../hero-card/hero-card.service';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-hero-search',
   standalone: true,
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule],
+  imports: [
+    FormsModule,
+    RouterModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+  ],
   templateUrl: './hero-search.component.html',
   styleUrl: './hero-search.component.scss',
 })

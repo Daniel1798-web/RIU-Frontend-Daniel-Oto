@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Hero } from '../models/hero.model';
-import { StorageService } from '../../core/services/storage.service';
+import { Hero } from '../../models/hero.model';
+import { StorageService } from '../../../core/services/storage.service';
 @Injectable({ providedIn: 'root' })
 export class HeroService {
   storageService = inject(StorageService);

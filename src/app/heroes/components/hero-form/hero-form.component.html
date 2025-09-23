@@ -1,1 +1,157 @@
-<p>hero-form works!</p>
+<div class="hero-edit-container">
+  <div class="hero-banner-container">
+    <div class="hero-banner">
+      <label class="hero-image-wrapper" for="heroImage">
+        <img [src]="newHero.image" alt="{{ newHero.name || 'Nuevo héroe' }}" class="hero-image" />
+        <div class="overlay-edit">Carga la foto nuestro super huesped</div>
+      </label>
+      <input
+        type="file"
+        id="heroImage"
+        (change)="onImageSelected($event)"
+        accept="image/*"
+        hidden
+      />
+
+      <div class="hero-banner-overlay">
+        <input
+          matInput
+          class="hero-name-input"
+          [(ngModel)]="newHero.name"
+          placeholder="Nombre de nuestro super huesped"
+        />
+
+        <input
+          matInput
+          class="hero-universe-input"
+          [(ngModel)]="newHero.universe"
+          placeholder="Universo de nuestro super huesped"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-form-card">
+    <form (ngSubmit)="saveHero()" #heroForm="ngForm" class="hero-form">
+      <mat-form-field appearance="outline" class="form-field" style="display: none">
+        <mat-label>Nombre</mat-label>
+        <input matInput [(ngModel)]="newHero.name" name="name" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field" style="display: none">
+        <mat-label>Universo</mat-label>
+        <input matInput [(ngModel)]="newHero.universe" name="universe" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field" style="display: none">
+        <mat-label>Descripción</mat-label>
+        <textarea matInput rows="3" [(ngModel)]="newHero.description" name="description"></textarea>
+      </mat-form-field>
+
+      <div class="marvel-section" style="display: none">
+        <label for="heroImage">Imagen del héroe</label>
+        <input type="file" id="heroImage" (change)="onImageSelected($event)" accept="image/*" />
+      </div>
+
+      <div class="date-range-section">
+        <div class="date-fields">
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Fecha de Entrada</mat-label>
+            <input
+              (click)="checkInPicker.open()"
+              (dateChange)="newHero.checkIn = $event.value"
+              [(ngModel)]="newHero.checkIn"
+              [matDatepicker]="checkInPicker"
+              [min]="minCheckInDate"
+              [max]="maxCheckInDate"
+              matInput
+              name="checkIn"
+              required
+              readonly
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="checkInPicker"></mat-datepicker-toggle>
+            <mat-datepicker #checkInPicker></mat-datepicker>
+            <mat-icon matPrefix class="prefix-icon">login</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Fecha de Salida</mat-label>
+            <input
+              (click)="checkOutPicker.open()"
+              (dateChange)="newHero.checkOut = $event.value"
+              [(ngModel)]="newHero.checkOut"
+              [matDatepicker]="checkOutPicker"
+              [min]="minCheckOutDate"
+              [max]="maxCheckOutDate"
+              matInput
+              name="checkOut"
+              required
+              readonly
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="checkOutPicker"></mat-datepicker-toggle>
+            <mat-datepicker #checkOutPicker></mat-datepicker>
+            <mat-icon matPrefix class="prefix-icon">logout</mat-icon>
+          </mat-form-field>
+        </div>
+
+        @if (getStayDuration() > 0) {
+          <div class="marvel-card stay-info">
+            <mat-icon class="icon success">event_available</mat-icon>
+            <div>
+              <span>Duración de la estadía</span>
+              <strong
+                >{{ getStayDuration() }} {{ getStayDuration() === 1 ? 'noche' : 'noches' }}</strong
+              >
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="marvel-section">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Sucursal</mat-label>
+          <mat-select [(ngModel)]="newHero.branch" name="branch" required>
+            <mat-select-trigger>{{ newHero.branch }}</mat-select-trigger>
+            @for (branch of branchOptions; track branch.code) {
+              <mat-option [value]="branch.name">
+                <div class="branch-option">
+                  <mat-icon>{{ branch.icon }}</mat-icon>
+                  <div class="branch-info">
+                    <span class="branch-name">{{ branch.name }}</span>
+                    <small class="branch-location">{{ branch.location }}</small>
+                  </div>
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>location_city</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="marvel-section">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Tipo de Habitación</mat-label>
+          <mat-select [(ngModel)]="newHero.roomPreference" name="roomPreference" required>
+            <mat-select-trigger>{{ newHero.roomPreference }}</mat-select-trigger>
+            @for (option of roomOptions; track option) {
+              <mat-option [value]="option">
+                <div class="room-option">
+                  <mat-icon>{{ getRoomIcon(option) }}</mat-icon>
+                  <span>{{ option }}</span>
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>bed</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="actions-btn">
+        <button type="button" (click)="cancelCreate()">Cancelar</button>
+        <button color="primary" type="submit" [disabled]="!heroForm.valid || hasDateErrors()">
+          Crear Héroe
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

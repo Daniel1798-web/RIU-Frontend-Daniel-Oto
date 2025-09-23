@@ -4,11 +4,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Hero } from '../../models/hero.model';
-import { HeroService } from '../../services/hero.service';
+import { HeroService } from '../../services/heroService/hero.service';
 import { HeroCardStateService } from './hero-card.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { RouterModule } from '@angular/router';
+import { SpinnerService } from '../../services/spinerService/spinner-service';
 
 @Component({
   selector: 'app-hero-card',
@@ -27,6 +28,8 @@ export class HeroCardComponent implements OnInit {
   editable = computed(() => this.heroCardState.editable());
   dialog = inject(MatDialog);
 
+  constructor(private spinnerService: SpinnerService) {}
+
   ngOnInit() {
     console.log(this.editable);
   }
@@ -44,7 +47,12 @@ export class HeroCardComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
-        this.HeroService.deleteHero(heroId);
+        this.spinnerService.show();
+
+        setTimeout(() => {
+          this.HeroService.deleteHero(heroId);
+          this.spinnerService.hide();
+        }, 2500);
       }
     });
   }

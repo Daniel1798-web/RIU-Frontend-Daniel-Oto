@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { HeroService } from '../../services/hero.service';
+import { HeroService } from '../../services/heroService/hero.service';
 import { Hero } from '../../models/hero.model';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { StorageService } from '../../../core/services/storage.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { SpinnerService } from '../../services/spinerService/spinner-service';
 
 @Component({
   selector: 'app-hero-edit',
@@ -56,7 +57,7 @@ export class HeroEditComponent {
     return this.heroes().find((h) => h.id === this.heroId) ?? null;
   });
 
-  constructor() {
+  constructor( private spinnerService: SpinnerService) {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.heroId = idParam ? +idParam : 0;
 
@@ -179,8 +180,13 @@ export class HeroEditComponent {
 
     dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
-        this.heroService.updateHero(hero);
-        this.router.navigate(['/heroes']);
+        this.spinnerService.show();
+
+        setTimeout(() => {
+          this.heroService.updateHero(hero);
+          this.spinnerService.hide();
+          this.router.navigate(['/heroes']);
+        }, 2500);
       }
     });
   }

@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeroCardComponent } from '../hero-card/hero-card.component';
 import { HeroSearchComponent } from '../hero-search/hero-search.component';
-import { HeroService } from '../../services/hero.service';
+import { HeroService } from '../../services/heroService/hero.service';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({

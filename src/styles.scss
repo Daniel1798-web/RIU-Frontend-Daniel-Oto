@@ -25,6 +25,28 @@ body {
   font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
 
+.branch-option {
+  display: flex;
+  width: 100%;
+
+  .branch-info {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: auto;
+
+    .branch-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .branch-location {
+      font-size: 12px;
+    }
+  }
+}
+
 .search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
 .search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
 .search-container .search-field.mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
