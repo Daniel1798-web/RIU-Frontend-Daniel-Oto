@@ -1,4 +1,4 @@
-import { Component, signal, output, computed, inject } from '@angular/core';
+import { Component, signal, output, computed, inject, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { HeroCardStateService } from '../hero-card/hero-card.service';
 import { RouterModule } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-hero-search',
@@ -19,39 +20,47 @@ import { RouterModule } from '@angular/router';
     MatButtonModule,
   ],
   templateUrl: './hero-search.component.html',
-  styleUrl: './hero-search.component.scss',
+  styleUrls: ['./hero-search.component.scss'],
 })
-export class HeroSearchComponent {
-  searchTerm = signal<string>('');
-  searchTermChange = output<string>();
+export class HeroSearchComponent implements OnDestroy {
+  readonly searchTerm = signal<string>('');
+  readonly searchTermChange = output<string>();
 
-  heroCardState = inject(HeroCardStateService);
+  private readonly heroCardState = inject(HeroCardStateService);
 
-  editable = computed(() => this.heroCardState.editable());
+  readonly editable = computed(() => this.heroCardState.editable());
 
-  private extractInputValue = (event: Event): string =>
-    (event.target as HTMLInputElement).value.trim();
+  private readonly destroy$ = new Subject<void>();
 
-  onSearchChange = (event: Event): void => {
+  private extractInputValue(event: Event): string {
+    return (event.target as HTMLInputElement).value.trim();
+  }
+
+  onSearchChange(event: Event): void {
     const value = this.extractInputValue(event);
     this.searchTerm.set(value);
     this.searchTermChange.emit(value);
-  };
+  }
 
-  onClearSearch = (): void => {
+  onClearSearch(): void {
     this.searchTerm.set('');
     this.searchTermChange.emit('');
-  };
+  }
 
-  toggleEditable() {
+  toggleEditable(): void {
     this.heroCardState.editable.update((v) => !v);
   }
 
-  enableEditing() {
+  enableEditing(): void {
     this.heroCardState.editable.set(true);
   }
 
-  disableEditing() {
+  disableEditing(): void {
     this.heroCardState.editable.set(false);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

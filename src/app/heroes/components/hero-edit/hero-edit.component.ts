@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HeroService } from '../../services/heroService/hero.service';
 import { Hero } from '../../models/hero.model';
@@ -8,16 +8,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDatepickerModule, MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { StorageService } from '../../../core/services/storage.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { SpinnerService } from '../../services/spinerService/spinner-service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-hero-edit',
@@ -38,11 +38,14 @@ import { SpinnerService } from '../../services/spinerService/spinner-service';
   templateUrl: './hero-edit.component.html',
   styleUrls: ['./hero-edit.component.scss'],
 })
-export class HeroEditComponent {
+export class HeroEditComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private heroService = inject(HeroService);
   private branch = inject(StorageService);
+  private dialog = inject(MatDialog);
+  private destroy$ = new Subject<void>();
+
   heroes = this.heroService.heroes;
   heroId: number;
   roomOptions = ['Single', 'Double', 'Suite', 'Deluxe'] as const;
@@ -51,13 +54,12 @@ export class HeroEditComponent {
   maxCheckInDate = new Date();
   minCheckOutDate = new Date();
   maxCheckOutDate = new Date();
-  dialog = inject(MatDialog);
 
   currentHero = computed<Hero | null>(() => {
     return this.heroes().find((h) => h.id === this.heroId) ?? null;
   });
 
-  constructor( private spinnerService: SpinnerService) {
+  constructor(private spinnerService: SpinnerService) {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.heroId = idParam ? +idParam : 0;
 
@@ -65,7 +67,11 @@ export class HeroEditComponent {
     this.maxCheckOutDate.setFullYear(this.maxCheckOutDate.getFullYear() + 1);
 
     this.minCheckOutDate.setDate(this.minCheckOutDate.getDate() + 1);
-    console.log(this.currentHero());
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onCheckInChange(event: MatDatepickerInputEvent<Date>): void {
@@ -112,9 +118,7 @@ export class HeroEditComponent {
     if (checkOut <= checkIn) return 0;
 
     const diffTime = checkOut.getTime() - checkIn.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    return diffDays;
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   }
 
   hasDateErrors(): boolean {
@@ -138,14 +142,8 @@ export class HeroEditComponent {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (checkIn < today) {
-      return 'La fecha de entrada no puede ser en el pasado';
-    }
-
-    if (checkOut <= checkIn) {
-      return 'La fecha de salida debe ser posterior a la entrada';
-    }
-
+    if (checkIn < today) return 'La fecha de entrada no puede ser en el pasado';
+    if (checkOut <= checkIn) return 'La fecha de salida debe ser posterior a la entrada';
     return '';
   }
 
@@ -178,17 +176,20 @@ export class HeroEditComponent {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result: boolean) => {
-      if (result) {
-        this.spinnerService.show();
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result: boolean) => {
+        if (result) {
+          this.spinnerService.show();
 
-        setTimeout(() => {
-          this.heroService.updateHero(hero);
-          this.spinnerService.hide();
-          this.router.navigate(['/heroes']);
-        }, 2500);
-      }
-    });
+          setTimeout(() => {
+            this.heroService.updateHero(hero);
+            this.spinnerService.hide();
+            this.router.navigate(['/heroes']);
+          }, 2500);
+        }
+      });
   }
 
   cancelEdit(): void {
@@ -202,10 +203,11 @@ export class HeroEditComponent {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result: boolean) => {
-      if (result) {
-        this.router.navigate(['/heroes']);
-      }
-    });
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result: boolean) => {
+        if (result) this.router.navigate(['/heroes']);
+      });
   }
 }

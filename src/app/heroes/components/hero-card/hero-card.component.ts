@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, OnInit } from '@angular/core';
+import { Component, Input, computed, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { RouterModule } from '@angular/router';
 import { SpinnerService } from '../../services/spinerService/spinner-service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-hero-card',
@@ -18,20 +19,21 @@ import { SpinnerService } from '../../services/spinerService/spinner-service';
   templateUrl: './hero-card.component.html',
   styleUrls: ['./hero-card.component.scss'],
 })
-export class HeroCardComponent implements OnInit {
-  private HeroService = inject(HeroService);
+export class HeroCardComponent implements OnInit, OnDestroy {
+  private heroService = inject(HeroService);
+  private dialog = inject(MatDialog);
 
   @Input({ required: true }) hero!: Hero;
 
   heroCardState = inject(HeroCardStateService);
-
   editable = computed(() => this.heroCardState.editable());
-  dialog = inject(MatDialog);
+
+  private subscriptions = new Subscription();
 
   constructor(private spinnerService: SpinnerService) {}
 
   ngOnInit() {
-    console.log(this.editable);
+    console.log(this.editable());
   }
 
   openDeleteDialog(heroId: number) {
@@ -45,15 +47,21 @@ export class HeroCardComponent implements OnInit {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result: boolean) => {
+    const sub = dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
         this.spinnerService.show();
 
         setTimeout(() => {
-          this.HeroService.deleteHero(heroId);
+          this.heroService.deleteHero(heroId);
           this.spinnerService.hide();
         }, 2500);
       }
     });
+
+    this.subscriptions.add(sub);
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.unsubscribe();
   }
 }

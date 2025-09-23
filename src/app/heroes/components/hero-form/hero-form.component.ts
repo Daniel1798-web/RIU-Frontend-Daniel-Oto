@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,13 +9,13 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
-
 import { Hero } from '../../models/hero.model';
 import { HeroService } from '../../services/heroService/hero.service';
 import { StorageService } from '@core/services/storage.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { SpinnerService } from '../../services/spinerService/spinner-service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-hero-form',
@@ -34,11 +34,12 @@ import { SpinnerService } from '../../services/spinerService/spinner-service';
   templateUrl: './hero-form.component.html',
   styleUrls: ['./hero-form.component.scss'],
 })
-export class HeroFormComponent {
+export class HeroFormComponent implements OnDestroy {
   private heroService = inject(HeroService);
   private branch = inject(StorageService);
   private router = inject(Router);
   dialog = inject(MatDialog);
+  private destroy$ = new Subject<void>();
 
   roomOptions = ['Single', 'Double', 'Suite', 'Deluxe'] as const;
   branchOptions = this.branch.getBranchs();
@@ -66,6 +67,11 @@ export class HeroFormComponent {
     this.minCheckOutDate.setDate(this.minCheckOutDate.getDate() + 1);
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   saveHero() {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
@@ -77,17 +83,20 @@ export class HeroFormComponent {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result: boolean) => {
-      if (result) {
-        this.spinnerService.show();
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result: boolean) => {
+        if (result) {
+          this.spinnerService.show();
 
-        setTimeout(() => {
-          this.heroService.addHero(this.newHero);
-          this.spinnerService.hide();
-          this.router.navigate(['/heroes']);
-        }, 2500);
-      }
-    });
+          setTimeout(() => {
+            this.heroService.addHero(this.newHero);
+            this.spinnerService.hide();
+            this.router.navigate(['/heroes']);
+          }, 2500);
+        }
+      });
   }
 
   cancelCreate() {
@@ -101,11 +110,12 @@ export class HeroFormComponent {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result: boolean) => {
-      if (result) {
-        this.router.navigate(['/heroes']);
-      }
-    });
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result: boolean) => {
+        if (result) this.router.navigate(['/heroes']);
+      });
   }
 
   onImageSelected(event: Event) {

@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
+import { Subject, takeUntil } from 'rxjs';
 
-interface ConfirmDialogData {
+export interface ConfirmDialogData {
   title?: string;
   message?: string;
   cancelText?: string;
@@ -16,17 +17,24 @@ interface ConfirmDialogData {
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatDialogModule],
   templateUrl: './confirm-dialog.component.html',
-  styleUrl: './confirm-dialog.component.scss',
+  styleUrls: ['./confirm-dialog.component.scss'],
 })
-export class ConfirmDialogComponent {
-  private dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
-  data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
+export class ConfirmDialogComponent implements OnDestroy {
+  private readonly dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
+  readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
 
-  onConfirm() {
+  private readonly destroy$ = new Subject<void>();
+
+  onConfirm(): void {
     this.dialogRef.close(true);
   }
 
-  onCancel() {
+  onCancel(): void {
     this.dialogRef.close(false);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
