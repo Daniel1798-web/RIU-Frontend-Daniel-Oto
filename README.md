@@ -103,7 +103,7 @@ ng test --code-coverage
 ```bash
 docker build -t heroes-app .
 
-docker run -p 4200:4200 heroes-app
+docker run -p 80:80 heroes-app
 ```
 
 ### Docker Compose (desarrollo)
