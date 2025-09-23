@@ -19,7 +19,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './hero-card.component.html',
   styleUrls: ['./hero-card.component.scss'],
 })
-export class HeroCardComponent implements OnInit, OnDestroy {
+export class HeroCardComponent implements OnDestroy {
   private heroService = inject(HeroService);
   private dialog = inject(MatDialog);
 
@@ -31,10 +31,6 @@ export class HeroCardComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(private spinnerService: SpinnerService) {}
-
-  ngOnInit() {
-    console.log(this.editable());
-  }
 
   openDeleteDialog(heroId: number) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {

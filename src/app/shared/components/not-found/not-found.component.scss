@@ -1,42 +1,41 @@
 .not-found-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 80vh;
-    text-align: center;
-    font-family: 'Impact', sans-serif;
-  
-    h1 {
-      font-size: 8rem;
-      color: #e62429;
-      text-shadow: 2px 2px 0 #000;
-      margin: 45px;
-    }
-  
-    h2 {
-      font-size: 2rem;
-      margin: 1rem 0;
-    }
-  
-    p {
-      font-size: 1.2rem;
-      margin-bottom: 2rem;
-    }
-  
-    .btn-home {
-      background-color: #e62429;
-      color: #fff;
-      padding: 0.8rem 2rem;
-      text-decoration: none;
-      border-radius: 6px;
-      font-size: 2rem;
-      font-weight: 400;
-      transition: transform 0.2s;
-      
-      &:hover {
-        transform: scale(1.05);
-      }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 80vh;
+  text-align: center;
+  font-family: 'Impact', sans-serif;
+
+  h1 {
+    font-size: 8rem;
+    color: #e62429;
+    text-shadow: 2px 2px 0 #000;
+    margin: 45px;
+  }
+
+  h2 {
+    font-size: 2rem;
+    margin: 1rem 0;
+  }
+
+  p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .btn-home {
+    background-color: #e62429;
+    color: #fff;
+    padding: 0.8rem 2rem;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 2rem;
+    font-weight: 400;
+    transition: transform 0.2s;
+
+    &:hover {
+      transform: scale(1.05);
     }
   }
-  
+}
