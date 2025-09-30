@@ -36,6 +36,7 @@ import { Subject, takeUntil } from 'rxjs';
 })
 export class HeroFormComponent implements OnDestroy {
   private heroService = inject(HeroService);
+  private spinnerService = inject(SpinnerService);
   private branch = inject(StorageService);
   private router = inject(Router);
   dialog = inject(MatDialog);
@@ -61,7 +62,7 @@ export class HeroFormComponent implements OnDestroy {
     branch: '',
   };
 
-  constructor(private spinnerService: SpinnerService) {
+  constructor() {
     this.maxCheckInDate.setFullYear(this.maxCheckInDate.getFullYear() + 1);
     this.maxCheckOutDate.setFullYear(this.maxCheckOutDate.getFullYear() + 1);
     this.minCheckOutDate.setDate(this.minCheckOutDate.getDate() + 1);

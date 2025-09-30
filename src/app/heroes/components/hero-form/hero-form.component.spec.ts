@@ -44,7 +44,9 @@ describe('HeroFormComponent', () => {
   });
 
   it('should open confirm dialog and add hero on saveHero', fakeAsync(() => {
-    const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['afterClosed']);
+    const dialogRefSpy = jasmine.createSpyObj<MatDialogRef<unknown>>('MatDialogRef', [
+      'afterClosed',
+    ]);
     dialogRefSpy.afterClosed.and.returnValue(of(true));
     dialogSpy.open.and.returnValue(dialogRefSpy);
 
@@ -59,7 +61,9 @@ describe('HeroFormComponent', () => {
   }));
 
   it('should not add hero if dialog result is false', fakeAsync(() => {
-    const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['afterClosed']);
+    const dialogRefSpy = jasmine.createSpyObj<MatDialogRef<unknown>>('MatDialogRef', [
+      'afterClosed',
+    ]);
     dialogRefSpy.afterClosed.and.returnValue(of(false));
     dialogSpy.open.and.returnValue(dialogRefSpy);
 
@@ -80,5 +84,100 @@ describe('HeroFormComponent', () => {
     component.newHero.checkIn = new Date('2025-01-05');
     component.newHero.checkOut = new Date('2025-01-01');
     expect(component.hasDateErrors()).toBeTrue();
+  });
+
+  it('should cancel hero creation if dialog result is false', fakeAsync(() => {
+    const dialogRefSpy = jasmine.createSpyObj<MatDialogRef<unknown>>('MatDialogRef', [
+      'afterClosed',
+    ]);
+    dialogRefSpy.afterClosed.and.returnValue(of(false));
+    dialogSpy.open.and.returnValue(dialogRefSpy);
+
+    component.cancelCreate();
+    tick();
+
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+  }));
+
+  it('should handle onImageSelected with file', () => {
+    const file = new File(['dummy'], 'hero.png', { type: 'image/png' });
+    const event = {
+      target: {
+        files: [file],
+      },
+    } as unknown as Event;
+
+    const mockFileReader = jasmine.createSpyObj('FileReader', ['readAsDataURL']);
+
+    spyOn(window, 'FileReader').and.returnValue(mockFileReader);
+
+    component.onImageSelected(event);
+
+    mockFileReader.result = 'data:image/png;base64,dummy';
+    if (mockFileReader.onload) {
+      mockFileReader.onload({ target: mockFileReader } as ProgressEvent<FileReader>);
+    }
+
+    expect(component.newHero.image).toBe('data:image/png;base64,dummy');
+  });
+
+  it('should handle onImageSelected with no file', () => {
+    const event = { target: { files: [] } } as unknown as Event;
+    component.onImageSelected(event);
+    expect(component.newHero.image).toBe('assets/superHeroesImg/UnsungHero.jpg');
+  });
+
+  it('getStayDuration returns 0 when dates are missing', () => {
+    component.newHero.checkIn = null as unknown as Date;
+    component.newHero.checkOut = null as unknown as Date;
+    expect(component.getStayDuration()).toBe(0);
+  });
+
+  it('getStayDuration returns 0 when dates are iguales', () => {
+    const date = new Date();
+    component.newHero.checkIn = date;
+    component.newHero.checkOut = date;
+    expect(component.getStayDuration()).toBe(0);
+  });
+
+  it('hasDateErrors returns true when checkOut <= checkIn', () => {
+    component.newHero.checkIn = new Date('2025-01-05');
+    component.newHero.checkOut = new Date('2025-01-05');
+    expect(component.hasDateErrors()).toBeTrue();
+  });
+
+  it('getRoomIcon returns correct icon for Standard', () => {
+    expect(component.getRoomIcon('Standard')).toBe('hotel');
+  });
+
+  it('getRoomIcon returns correct icon for Deluxe', () => {
+    expect(component.getRoomIcon('Deluxe')).toBe('star');
+  });
+
+  it('getRoomIcon returns correct icon for Suite', () => {
+    expect(component.getRoomIcon('Suite')).toBe('king_bed');
+  });
+
+  it('getRoomIcon returns default icon for unknown option', () => {
+    expect(component.getRoomIcon('Single')).toBe('bed');
+  });
+
+  it('cancelCreate navigates when dialog result is true', fakeAsync(() => {
+    const dialogRefSpy = jasmine.createSpyObj<MatDialogRef<unknown>>('MatDialogRef', [
+      'afterClosed',
+    ]);
+    dialogRefSpy.afterClosed.and.returnValue(of(true));
+    dialogSpy.open.and.returnValue(dialogRefSpy);
+
+    component.cancelCreate();
+    tick();
+
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/heroes']);
+  }));
+
+  it('hasDateErrors returns false when checkIn < checkOut', () => {
+    component.newHero.checkIn = new Date('2025-01-01');
+    component.newHero.checkOut = new Date('2025-01-05');
+    expect(component.hasDateErrors()).toBeFalse();
   });
 });

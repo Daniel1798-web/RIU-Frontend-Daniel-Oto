@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { HeroSearchComponent } from './hero-search.component';
 import { HeroCardStateService } from '../hero-card/hero-card.service';
 import { ActivatedRoute } from '@angular/router';
@@ -8,11 +8,14 @@ import { By } from '@angular/platform-browser';
 describe('HeroSearchComponent', () => {
   let component: HeroSearchComponent;
   let fixture: ComponentFixture<HeroSearchComponent>;
+  let editableSignal: WritableSignal<boolean>;
   let mockHeroCardState: Partial<HeroCardStateService>;
 
   beforeEach(async () => {
+    editableSignal = signal(true);
+
     mockHeroCardState = {
-      editable: signal(true),
+      editable: editableSignal,
     };
 
     await TestBed.configureTestingModule({
@@ -52,6 +55,7 @@ describe('HeroSearchComponent', () => {
 
   it('should update searchTerm and emit change on input', () => {
     spyOn(component.searchTermChange, 'emit');
+
     const input = fixture.debugElement.query(By.css('input'));
     input.nativeElement.value = 'spider';
     input.triggerEventHandler('input', { target: input.nativeElement });
@@ -63,7 +67,9 @@ describe('HeroSearchComponent', () => {
 
   it('should clear searchTerm and emit empty string', () => {
     spyOn(component.searchTermChange, 'emit');
-    component.onSearchChange({ target: { value: 'ironman' } } as any);
+
+    const fakeEvent = { target: { value: 'ironman' } } as unknown as Event;
+    component.onSearchChange(fakeEvent);
     component.onClearSearch();
 
     expect(component.searchTerm()).toBe('');
@@ -71,8 +77,8 @@ describe('HeroSearchComponent', () => {
   });
 
   it('should complete destroy$ on ngOnDestroy', () => {
-    if ('ngOnDestroy' in component) {
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    }
+    const destroySpy = spyOn(component['destroy$'], 'complete').and.callThrough();
+    component.ngOnDestroy();
+    expect(destroySpy).toHaveBeenCalled();
   });
 });

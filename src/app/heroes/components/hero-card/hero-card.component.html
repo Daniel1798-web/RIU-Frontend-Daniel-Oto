@@ -1,12 +1,12 @@
 <mat-card class="hero-card">
   <div class="hero-image-container">
-    <img mat-card-image [src]="hero.image" alt="{{ hero.name }}" class="hero-image" />
+    <img mat-card-image [src]="currentHero.image" alt="{{ currentHero.name }}" class="hero-image" />
 
     @if (editable()) {
       <button
         mat-icon-button
         class="delete-btn"
-        (click)="openDeleteDialog(hero.id)"
+        (click)="openDeleteDialog(currentHero.id!)"
         aria-label="Borrar héroe"
       >
         <mat-icon>delete</mat-icon>
@@ -14,8 +14,8 @@
     }
 
     <div class="hero-name-overlay">
-      <h3 class="hero-name">{{ hero.name }}</h3>
-      <span class="hero-universe">{{ hero.universe }}</span>
+      <h3 class="hero-name">{{ currentHero.name }}</h3>
+      <span class="hero-universe">{{ currentHero.universe }}</span>
     </div>
   </div>
 
@@ -23,21 +23,21 @@
     <div class="hero-info">
       <div class="info-item">
         <span class="info-label">Sucursal</span>
-        <span class="info-value">{{ hero.branch | uppercase }}</span>
+        <span class="info-value">{{ currentHero.branch | uppercase }}</span>
       </div>
 
       <div class="info-item">
         <span class="info-label">Entrada</span>
-        <span class="info-value">{{ hero.checkIn | date: 'dd/MM/yyyy' }}</span>
+        <span class="info-value">{{ currentHero.checkIn | date: 'dd/MM/yyyy' }}</span>
       </div>
       <div class="info-item">
         <span class="info-label">Salida</span>
-        <span class="info-value">{{ hero.checkOut | date: 'dd/MM/yyyy' }}</span>
+        <span class="info-value">{{ currentHero.checkOut | date: 'dd/MM/yyyy' }}</span>
       </div>
       <div class="info-item">
         <span class="info-label">Tipo de habitación</span>
-        <span class="info-value status-{{ hero.roomPreference.toLowerCase() }}">
-          {{ hero.roomPreference }}
+        <span class="info-value status-{{ currentHero.roomPreference }}">
+          {{ currentHero.roomPreference }}
         </span>
       </div>
     </div>
@@ -49,7 +49,7 @@
         mat-raised-button
         color="primary"
         class="edit-btn"
-        [routerLink]="['/heroes', hero.id, 'edit']"
+        [routerLink]="['/heroes', currentHero.id, 'edit']"
       >
         <mat-icon>edit</mat-icon>
         Editar

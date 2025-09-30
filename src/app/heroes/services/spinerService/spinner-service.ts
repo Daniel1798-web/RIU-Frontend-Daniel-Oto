@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
 @Injectable({
@@ -7,7 +7,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 })
 export class SpinnerService {
   private dialog = inject(MatDialog);
-  private spinnerRef: any;
+  private spinnerRef: MatDialogRef<SpinnerComponent> | null = null;
 
   show() {
     if (!this.spinnerRef) {

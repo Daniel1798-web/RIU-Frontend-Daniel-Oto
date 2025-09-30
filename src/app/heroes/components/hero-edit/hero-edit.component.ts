@@ -42,6 +42,7 @@ export class HeroEditComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private heroService = inject(HeroService);
+  private spinnerService = inject(SpinnerService);
   private branch = inject(StorageService);
   private dialog = inject(MatDialog);
   private destroy$ = new Subject<void>();
@@ -59,7 +60,7 @@ export class HeroEditComponent implements OnDestroy {
     return this.heroes().find((h) => h.id === this.heroId) ?? null;
   });
 
-  constructor(private spinnerService: SpinnerService) {
+  constructor() {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.heroId = idParam ? +idParam : 0;
 

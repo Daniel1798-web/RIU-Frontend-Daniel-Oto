@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, inject, OnDestroy, input, InputSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,23 +21,27 @@ import { Subscription } from 'rxjs';
 })
 export class HeroCardComponent implements OnDestroy {
   private heroService = inject(HeroService);
+  private spinnerService = inject(SpinnerService);
   private dialog = inject(MatDialog);
 
-  @Input({ required: true }) hero!: Hero;
+  hero: InputSignal<Hero> = input.required<Hero>();
 
   heroCardState = inject(HeroCardStateService);
   editable = computed(() => this.heroCardState.editable());
 
   private subscriptions = new Subscription();
 
-  constructor(private spinnerService: SpinnerService) {}
+  get currentHero(): Hero {
+    return this.hero();
+  }
 
   openDeleteDialog(heroId: number) {
+    const heroName = this.hero()?.name ?? 'este héroe';
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
       data: {
         title: 'Confirmar eliminación',
-        message: `¿Estás seguro de que deseas eliminar al huésped ${this.hero.name}?`,
+        message: `¿Estás seguro de que deseas eliminar a ${heroName}?`,
         cancelText: 'Cancelar',
         confirmText: 'Eliminar',
       },
